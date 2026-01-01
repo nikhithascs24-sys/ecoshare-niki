@@ -8,6 +8,7 @@ import { useAuth } from './context/AuthContext';
 function App() {
   const [currentPage, setCurrentPage] = useState('landing');
   const [dashboardTab, setDashboardTab] = useState('profile');
+  const [selectedTripId, setSelectedTripId] = useState(null);
   const { user } = useAuth();
 
   const handlePageChange = (page) => {
@@ -21,7 +22,13 @@ function App() {
   const renderPage = () => {
     switch (currentPage) {
       case 'landing': return <Landing setCurrentPage={handlePageChange} />;
-      case 'dashboard': return user ? <Dashboard activeTab={dashboardTab} /> : <Login onLoginSuccess={() => handlePageChange('dashboard')} />;
+      case 'dashboard': return user ?
+        <Dashboard
+          activeTab={dashboardTab}
+          setActiveTab={setDashboardTab}
+          selectedTripId={selectedTripId}
+          setSelectedTripId={setSelectedTripId}
+        /> : <Login onLoginSuccess={() => handlePageChange('dashboard')} />;
       case 'login': return <Login onLoginSuccess={() => handlePageChange('dashboard')} />;
       case 'experiments': return <Landing setCurrentPage={handlePageChange} />;
       default: return <Landing setCurrentPage={handlePageChange} />;
@@ -35,6 +42,7 @@ function App() {
           setCurrentPage={handlePageChange}
           activeTab={dashboardTab}
           setDashboardTab={setDashboardTab}
+          setSelectedTripId={setSelectedTripId}
         />
       )}
       <main>

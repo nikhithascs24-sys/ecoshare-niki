@@ -27,6 +27,30 @@
       "email": "niki@gmail.com",
       "password": "12345",
       "ecoPoints": 0
+    },
+    {
+      "id": "90e99d4e-053f-40ae-a35e-b066eacee8a8",
+      "name": "shiva",
+      "email": "nithavis@gmail.com",
+      "password": "123456",
+      "ecoPoints": 110,
+      "donatedPoints": 0
+    },
+    {
+      "id": "a0cee40b-0d54-46c6-a2d4-3052a2217cbb",
+      "name": "nikhi",
+      "email": "nikhithas.cs24@bmsce.ac.in",
+      "password": "1234567",
+      "ecoPoints": 160,
+      "donatedPoints": 0
+    },
+    {
+      "id": "02c92b5c-1290-41cb-9919-464d705e95fc",
+      "name": "nithya",
+      "email": "nikhiblr@gmail.com",
+      "password": "12345678",
+      "ecoPoints": 160,
+      "donatedPoints": 0
     }
   ],
   "trips": [
@@ -53,6 +77,20 @@
       ],
       "shareCode": "838cbe40",
       "expenses": []
+    },
+    {
+      "id": "5329f227-867b-4ebd-88ee-13719f7b2c23",
+      "name": "funn",
+      "destination": "pondi",
+      "creatorId": "90e99d4e-053f-40ae-a35e-b066eacee8a8",
+      "members": [
+        "90e99d4e-053f-40ae-a35e-b066eacee8a8",
+        "a0cee40b-0d54-46c6-a2d4-3052a2217cbb",
+        "02c92b5c-1290-41cb-9919-464d705e95fc"
+      ],
+      "shareCode": "e3fced61",
+      "expenses": [],
+      "date": "2026-01-01T05:13:09.417Z"
     }
   ],
   "expenses": [
@@ -94,6 +132,33 @@
       ],
       "date": "2025-12-31T17:40:33.377Z",
       "isEcoFriendly": false
+    },
+    {
+      "id": "54e3d238-51d7-4e5d-b4e9-1d685e79fd95",
+      "tripId": "5329f227-867b-4ebd-88ee-13719f7b2c23",
+      "description": "food",
+      "amount": 300,
+      "payerId": "90e99d4e-053f-40ae-a35e-b066eacee8a8",
+      "splitWith": [
+        "90e99d4e-053f-40ae-a35e-b066eacee8a8",
+        "a0cee40b-0d54-46c6-a2d4-3052a2217cbb",
+        "02c92b5c-1290-41cb-9919-464d705e95fc"
+      ],
+      "date": "2026-01-01T05:16:27.070Z",
+      "isEcoFriendly": true
+    },
+    {
+      "id": "4d60f983-23cc-4559-b41d-1802b5d32e4b",
+      "tripId": "5329f227-867b-4ebd-88ee-13719f7b2c23",
+      "description": "ride",
+      "amount": 400,
+      "payerId": "a0cee40b-0d54-46c6-a2d4-3052a2217cbb",
+      "splitWith": [
+        "a0cee40b-0d54-46c6-a2d4-3052a2217cbb",
+        "02c92b5c-1290-41cb-9919-464d705e95fc"
+      ],
+      "date": "2026-01-01T05:16:53.474Z",
+      "isEcoFriendly": true
     }
   ]
 }

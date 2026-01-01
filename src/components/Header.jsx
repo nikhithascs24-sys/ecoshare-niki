@@ -2,7 +2,7 @@ import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import './Header.css';
 
-export default function Header({ setCurrentPage, setDashboardTab, activeTab }) {
+export default function Header({ setCurrentPage, setDashboardTab, activeTab, setSelectedTripId }) {
   const { user, logout } = useAuth();
 
   const handleLogout = () => {
@@ -13,6 +13,9 @@ export default function Header({ setCurrentPage, setDashboardTab, activeTab }) {
   const handleNav = (tab) => {
     setDashboardTab(tab);
     setCurrentPage('dashboard');
+    if (tab === 'history' && setSelectedTripId) {
+      setSelectedTripId(null);
+    }
   };
 
   return (

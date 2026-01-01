@@ -9,8 +9,8 @@ import Profile from './Profile';
 import Leaderboard from './Leaderboard';
 import './Dashboard.css';
 
-export default function Dashboard({ activeTab = 'profile' }) {
-    const [selectedTripId, setSelectedTripId] = useState(null);
+export default function Dashboard({ activeTab = 'profile', setActiveTab, selectedTripId, setSelectedTripId }) {
+    // Removed local state: const [selectedTripId, setSelectedTripId] = useState(null);
     const { user, logout } = useAuth(); // Assume logout is available
 
     return (
@@ -35,7 +35,7 @@ export default function Dashboard({ activeTab = 'profile' }) {
                 )}
 
                 {/* View: Trip Detail (Nested in History) */}
-                {selectedTripId && (
+                {activeTab === 'history' && selectedTripId && (
                     <TripDetail tripId={selectedTripId} onBack={() => setSelectedTripId(null)} />
                 )}
 

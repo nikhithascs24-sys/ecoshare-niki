@@ -84,7 +84,91 @@ app.post('/api/trips', (req, res) => {
     res.json(trip);
 });
 
+app.get('/api/trips/user/:userId', (req, res) => {
+    const { userId } = req.params;
+    // Find trips where members array includes userId
+    const trips = db.get('trips')
+        .filter(trip => trip.members.includes(userId))
+        .value();
+    res.json(trips);
+});
+
+app.post('/api/trips/:id/add-member', (req, res) => {
+    const { id } = req.params;
+    const { email } = req.body;
+
+    // Find User
+    const user = db.get('users').find({ email }).value();
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    // Find Trip
+    const trip = db.get('trips').find({ id }).value();
+    if (!trip) return res.status(404).json({ error: "Trip not found" });
+
+    // Add if not already member
+    if (!trip.members.includes(user.id)) {
+        trip.members.push(user.id);
+        db.get('trips').find({ id }).assign({ members: trip.members }).write();
+    }
+
+    res.json({ success: true, user });
+});
+
+app.get('/api/trips/:id', (req, res) => {
+    const trip = db.get('trips').find({ id: req.params.id }).value();
+    if (!trip) return res.status(404).json({ error: "Trip not found" });
+
+    // Populate members
+    const populatedMembers = trip.members.map(uid => {
+        const u = db.get('users').find({ id: uid }).value();
+        return u ? { id: u.id, name: u.name, photoUrl: u.photoUrl, email: u.email } : { id: uid, name: 'Unknown' };
+    });
+
+    res.json({ ...trip, members: populatedMembers });
+});
+
+app.delete('/api/trips/:id', (req, res) => {
+    const { id } = req.params;
+
+    // Remove expenses for this trip
+    db.get('expenses').remove({ tripId: id }).write();
+
+    // Remove trip
+    db.get('trips').remove({ id }).write();
+
+    res.json({ success: true });
+});
+
+app.delete('/api/trips/:id/members/:userId', (req, res) => {
+    const { id, userId } = req.params;
+    const trip = db.get('trips').find({ id }).value();
+
+    if (!trip) return res.status(404).json({ error: "Trip not found" });
+
+    const newMembers = trip.members.filter(m => m !== userId);
+    db.get('trips').find({ id }).assign({ members: newMembers }).write();
+
+    res.json({ success: true });
+});
+
 // ... (other trip routes)
+
+app.post('/api/trips/join', (req, res) => {
+    const { userId, shareCode } = req.body;
+
+    const trip = db.get('trips').find({ shareCode }).value();
+
+    if (!trip) {
+        return res.status(404).json({ error: "Trip not found" });
+    }
+
+    if (!trip.members.includes(userId)) {
+        trip.members.push(userId);
+        db.get('trips').find({ id: trip.id }).assign({ members: trip.members }).write();
+    }
+
+    res.json(trip);
+});
 
 // --- Leaderboard & Impact ---
 app.get('/api/leaderboard', (req, res) => {
@@ -147,12 +231,46 @@ app.post('/api/expenses', (req, res) => {
 
     // Eco Points Logic
     if (isEcoFriendly) {
-        const user = db.get('users').find({ id: payerId }).value();
-        const currentPoints = user.ecoPoints || 0;
-        db.get('users').find({ id: payerId }).assign({ ecoPoints: currentPoints + 50 }).write();
+        // Distribute 50 points to EVERYONE involved in the expense
+        const beneficiaries = req.body.splitWith && req.body.splitWith.length > 0
+            ? req.body.splitWith
+            : [payerId]; // Fallback to just payer if no split info (though logic says splitWith defaults to all)
+
+        beneficiaries.forEach(uid => {
+            const u = db.get('users').find({ id: uid }).value();
+            if (u) {
+                const currentPoints = u.ecoPoints || 0;
+                db.get('users').find({ id: uid }).assign({ ecoPoints: currentPoints + 50 }).write();
+            }
+        });
     }
 
     res.json(expense);
+});
+
+app.delete('/api/expenses/:id', (req, res) => {
+    const { id } = req.params;
+    const expense = db.get('expenses').find({ id }).value();
+
+    if (!expense) return res.status(404).json({ error: "Expense not found" });
+
+    // Reverse Eco Points if applicable
+    if (expense.isEcoFriendly) {
+        const beneficiaries = expense.splitWith && expense.splitWith.length > 0
+            ? expense.splitWith
+            : [expense.payerId];
+
+        beneficiaries.forEach(uid => {
+            const u = db.get('users').find({ id: uid }).value();
+            if (u) {
+                const currentPoints = u.ecoPoints || 0;
+                db.get('users').find({ id: uid }).assign({ ecoPoints: Math.max(0, currentPoints - 50) }).write();
+            }
+        });
+    }
+
+    db.get('expenses').remove({ id }).write();
+    res.json({ success: true });
 });
 
 app.get('/api/expenses/:tripId', (req, res) => {
